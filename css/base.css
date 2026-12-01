@@ -1,0 +1,33 @@
+/* base.css : dipakai SEMUA halaman (warna, font, kartu, tombol) */
+:root{
+  --brown:#76564A; --rose:#A77E70; --blush:#E8C9C5; --cream:#FFF9F3;
+  --line:rgba(118,86,74,.22);
+  --f-logo:'Cinzel',serif; --f-head:'Cormorant Garamond',serif; --f-body:'Lato',sans-serif;
+  --side:272px; --side-mini:84px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f-body);background:var(--cream);color:var(--brown);line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+:focus-visible{outline:2px solid var(--brown);outline-offset:3px}
+svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ===== Card base ===== */
+.panel{
+  background:linear-gradient(160deg,#fff 0%,var(--cream) 100%);
+  border:1px solid var(--line);border-radius:24px;padding:1.4rem 1.6rem;
+  box-shadow:0 6px 20px rgba(118,86,74,.08);
+}
+.panel h2{font-family:var(--f-head);font-size:1.5rem;font-weight:600;display:flex;align-items:center;gap:.5rem;line-height:1.2}
+.spark{width:1em;height:1em;fill:var(--rose);stroke:none}
+.more{font-family:var(--f-head);font-size:1.1rem;font-weight:600;display:inline-flex;align-items:center;gap:.3rem;color:var(--rose);transition:color .2s}
+.more:hover{color:var(--brown)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+
+/* Tombol */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1.5rem;border-radius:999px;background:var(--brown);color:var(--cream);font-weight:700;transition:background .2s}
+.btn:hover{background:var(--rose)}
+.btn.soft{background:var(--blush);color:var(--brown)}
+.btn.soft:hover{background:var(--rose);color:var(--cream)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
