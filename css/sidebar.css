@@ -7,13 +7,14 @@
 }
 .brand{text-align:center;margin-bottom:2rem;white-space:nowrap}
 .brand .bow{width:76px;height:auto;stroke:var(--blush);margin-bottom:.4rem}
-.logo{font-family:var(--f-logo);font-weight:500;font-size:1.5rem;line-height:1.15;letter-spacing:.08em}
+.logo{font-family:var(--f-logo);font-weight:700;font-size:2.1rem;letter-spacing:.2em;line-height:1.1;padding-left:.2em}
+.sub{display:block;font-family:var(--f-logo);font-size:.8rem;letter-spacing:.16em;margin-top:.25rem;color:var(--blush)}
 .brand .tag{font-family:var(--f-head);font-size:.95rem;color:var(--blush);margin-top:.7rem;letter-spacing:.06em}
 .brand hr{border:none;height:1px;background:var(--blush);opacity:.45;margin:.8rem auto 0;width:80%}
 .nav{display:flex;flex-direction:column;gap:.35rem}
 .nav a{
   display:flex;align-items:center;gap:1rem;padding:.8rem 1.1rem;border-radius:999px;
-  font-family:var(--f-head);font-size:1.3rem;font-weight:600;white-space:nowrap;color:var(--blush);
+  font-family:var(--f-head);font-size:1.3rem;font-weight:600;line-height:1.15;color:var(--blush);
   transition:background .2s,color .2s;
 }
 .nav a:hover{color:var(--cream);background:rgba(255,249,243,.08)}
