@@ -5,7 +5,7 @@ var fileInput = document.getElementById('cover');
 var preview = document.getElementById('preview');
 var removeBtn = document.getElementById('removeBtn');
 var coverErr = document.getElementById('coverErr');
-var status = document.getElementById('status');
+var statusEl = document.getElementById('status');
 var MAX_MB = 5;
 var previewURL = null;
 
@@ -75,12 +75,12 @@ form.addEventListener('submit', function(e){
   e.preventDefault();
   var firstBad = null;
   inputs.forEach(function(el){ if (!check(el) && !firstBad) firstBad = el; });
-  if (firstBad){ firstBad.focus(); status.textContent = ''; return; }
+  if (firstBad){ firstBad.focus(); statusEl.textContent = ''; return; }
 
   // Data siap dikirim ke backend (tabel Buku): new FormData(form) sudah berisi file cover
   var data = new FormData(form);
   console.log('Book ready to save:', Object.fromEntries(data));
 
-  status.textContent = '\u201C' + document.getElementById('title').value.trim() + '\u201D is now on your shelf.';
+  statusEl.textContent = '\u201C' + document.getElementById('title').value.trim() + '\u201D is now on your shelf.';
   form.reset(); clearCover();
 });

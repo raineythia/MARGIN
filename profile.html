@@ -71,7 +71,7 @@
       <div class="divider"><svg viewBox="0 0 80 60" aria-hidden="true"><use href="#i-bow"/></svg></div>
     </div>
 
-    <div class="profile-grid">
+    <div class="profile-grid" id="profileGrid">
       <!-- Foto profil: murni upload dari pengguna -->
       <aside class="id-card" aria-label="Your profile picture">
         <div class="avatar-wrap">
@@ -79,22 +79,37 @@
             <span id="initial">S</span>
             <img id="photoImg" alt="Your profile picture" hidden>
           </div>
-          <button type="button" class="edit" id="editPhoto" aria-label="Change profile picture"><svg><use href="#i-pencil"/></svg></button>
+          <button type="button" class="edit edit-only" id="editPhoto" aria-label="Change profile picture"><svg><use href="#i-pencil"/></svg></button>
         </div>
         <h2 id="shownName">Suha</h2>
         <p class="mail" id="shownEmail">suha@example.com</p>
         <div class="divider small"><svg viewBox="0 0 80 60" aria-hidden="true"><use href="#i-bow"/></svg></div>
-        <button type="button" class="btn soft" id="changePhoto"><svg><use href="#i-camera"/></svg>Change Profile Picture</button>
-        <button type="button" class="link" id="removePhoto" hidden>Remove photo</button>
+        <button type="button" class="btn soft edit-only" id="changePhoto"><svg><use href="#i-camera"/></svg>Change Profile Picture</button>
+        <button type="button" class="link edit-only" id="removePhoto" hidden>Remove photo</button>
         <p class="err photo-err" id="photoErr" role="alert"></p>
         <input type="file" id="photoFile" accept="image/*" hidden>
       </aside>
 
-      <!-- Data akun (tabel Pengguna) -->
-      <form id="profileForm" class="account" novalidate>
-        <h2 class="sec"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>Account Information</h2>
+      <div class="account">
+        <!-- MODE LIHAT (tampilan awal) -->
+        <div id="viewPanel">
+          <h2 class="sec"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>Account Information</h2>
+          <dl class="info">
+            <div class="info-row"><dt><svg><use href="#i-user"/></svg>Name</dt><dd id="vName">Suha</dd></div>
+            <div class="info-row"><dt><svg><use href="#i-mail"/></svg>Email</dt><dd id="vEmail">suha@example.com</dd></div>
+            <div class="info-row"><dt><svg><use href="#i-lock"/></svg>Password</dt><dd>••••••••</dd></div>
+          </dl>
+          <div class="actions">
+            <a href="login.html" class="btn outline"><svg><use href="#i-logout"/></svg>Log Out</a>
+            <button type="button" class="btn" id="editBtn"><svg><use href="#i-pencil"/></svg>Edit Profile</button>
+          </div>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </div>
 
-        <div class="field">
+        <!-- MODE EDIT (muncul setelah tombol Edit Profile ditekan) -->
+        <form id="profileForm" hidden novalidate>
+          <h2 class="sec"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>Edit Profile</h2>
+          <div class="field">
           <label for="name"><svg><use href="#i-user"/></svg>Name <b class="req">*</b></label>
           <input id="name" name="name" type="text" value="Suha" required maxlength="100" autocomplete="name">
           <p class="err"></p>
@@ -131,23 +146,23 @@
             <p class="err"></p>
           </div>
         </div>
-
-        <div class="actions">
-          <a href="login.html" class="btn outline"><svg><use href="#i-logout"/></svg>Log Out</a>
-          <button type="submit" class="btn"><svg><use href="#i-save"/></svg>Save Changes</button>
-        </div>
-        <p class="status" id="status" role="status" aria-live="polite"></p>
-      </form>
+          <div class="actions">
+            <button type="button" class="btn outline" id="cancelEdit">Cancel</button>
+            <button type="submit" class="btn"><svg><use href="#i-save"/></svg>Save Changes</button>
+          </div>
+        </form>
+      </div>
     </div>
 
-    <figure class="closing">
-      <blockquote>“Books are a uniquely portable magic.”</blockquote>
-      <figcaption>Stephen King</figcaption>
+    <figure class="closing" id="closing" aria-label="A quote from your collection">
+      <blockquote id="pQuote">“Books are a uniquely portable magic.”</blockquote>
+      <figcaption id="pSrc">On Writing · Stephen King</figcaption>
     </figure>
   </section>
 </div>
 
 <script src="js/sidebar.js"></script>
+<script src="js/quotes.js"></script>
 <script src="js/profile.js"></script>
 </body>
 </html>

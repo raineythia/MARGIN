@@ -1,16 +1,32 @@
-/* profile.js : foto profil, ganti password, validasi, simpan */
-var form = document.getElementById('profileForm');
-var status = document.getElementById('status');
+/* profile.js : mode lihat/edit, foto profil, ganti password, quote otomatis */
 var MAX_MB = 5;
+var grid = document.getElementById('profileGrid');
+var viewPanel = document.getElementById('viewPanel');
+var form = document.getElementById('profileForm');
+var statusEl = document.getElementById('status');
+var nameInput = document.getElementById('name');
+var emailInput = document.getElementById('email');
 
-/* ---- Foto profil ---- */
+// Data tersimpan (nanti dari tabel Pengguna)
+var saved = { name: nameInput.value, email: emailInput.value };
+
+/* ---- Foto profil (draft sampai Save ditekan) ---- */
 var photoFile = document.getElementById('photoFile');
 var photoImg = document.getElementById('photoImg');
 var initial = document.getElementById('initial');
 var removeBtn = document.getElementById('removePhoto');
 var photoErr = document.getElementById('photoErr');
-var photoURL = null;
+var savedPhoto = { src: null, file: null };
+var draft = { src: null, file: null };
 
+function showPhoto(src){
+  if (src){ photoImg.src = src; photoImg.hidden = false; initial.hidden = true; }
+  else { photoImg.removeAttribute('src'); photoImg.hidden = true; initial.hidden = false; }
+  removeBtn.hidden = !src;
+}
+function dropDraftURL(){
+  if (draft.src && draft.src !== savedPhoto.src) URL.revokeObjectURL(draft.src);
+}
 function setPhoto(file){
   photoErr.classList.remove('show');
   if (!file) return;
@@ -22,28 +38,25 @@ function setPhoto(file){
     photoErr.textContent = 'This image is too large. Maximum size is ' + MAX_MB + ' MB.';
     photoErr.classList.add('show'); return;
   }
-  if (photoURL) URL.revokeObjectURL(photoURL);
-  photoURL = URL.createObjectURL(file);
-  photoImg.src = photoURL; photoImg.hidden = false;
-  initial.hidden = true; removeBtn.hidden = false;
-}
-function clearPhoto(){
-  if (photoURL) URL.revokeObjectURL(photoURL);
-  photoURL = null; photoFile.value = '';
-  photoImg.removeAttribute('src'); photoImg.hidden = true;
-  initial.hidden = false; removeBtn.hidden = true; photoErr.classList.remove('show');
+  dropDraftURL();
+  draft = { src: URL.createObjectURL(file), file: file };
+  showPhoto(draft.src);
 }
 ['changePhoto','editPhoto'].forEach(function(id){
   document.getElementById(id).addEventListener('click', function(){ photoFile.click(); });
 });
-photoFile.addEventListener('change', function(){ setPhoto(photoFile.files[0]); });
-removeBtn.addEventListener('click', clearPhoto);
+photoFile.addEventListener('change', function(){ setPhoto(photoFile.files[0]); photoFile.value = ''; });
+removeBtn.addEventListener('click', function(){
+  dropDraftURL(); draft = { src: null, file: null }; showPhoto(null); photoErr.classList.remove('show');
+});
 
-/* ---- Ganti password (panel buka/tutup) ---- */
+/* ---- Ganti password ---- */
 var pwToggle = document.getElementById('pwToggle');
 var pwPanel = document.getElementById('pwPanel');
 var pwLabel = document.getElementById('pwLabel');
 var pwFields = pwPanel.querySelectorAll('input');
+var pwNew = document.getElementById('pwNew');
+var pwConfirm = document.getElementById('pwConfirm');
 
 function setPanel(open){
   pwPanel.hidden = !open;
@@ -51,16 +64,13 @@ function setPanel(open){
   pwLabel.textContent = open ? 'Cancel' : 'Change Password';
   pwFields.forEach(function(f){
     f.disabled = !open;           // field yang disabled tidak ikut divalidasi
-    if (!open){ f.value = ''; var w = f.closest('.field'); w.classList.remove('invalid'); w.querySelector('.err').textContent = ''; }
+    if (!open){ f.value = ''; f.setCustomValidity(''); var w = f.closest('.field'); w.classList.remove('invalid'); w.querySelector('.err').textContent = ''; }
   });
   if (open) pwFields[0].focus();
 }
 pwToggle.addEventListener('click', function(){ setPanel(pwPanel.hidden); });
 
 /* ---- Validasi ---- */
-var pwNew = document.getElementById('pwNew');
-var pwConfirm = document.getElementById('pwConfirm');
-
 function message(el){
   if (el.validity.valueMissing) return 'Please fill this in.';
   return el.dataset.msg || 'Please check this value.';
@@ -75,27 +85,79 @@ var inputs = form.querySelectorAll('.field input:not([readonly])');
 inputs.forEach(function(el){
   el.addEventListener('blur', function(){ if (el.value !== '') check(el); });
   el.addEventListener('input', function(){
-    status.textContent = '';
     if (el.closest('.field').classList.contains('invalid')) check(el);
     if (el === pwNew && pwConfirm.value) check(pwConfirm);
   });
+});
+
+/* ---- Mode lihat <-> edit ---- */
+function clearErrors(){
+  inputs.forEach(function(el){ var w = el.closest('.field'); w.classList.remove('invalid'); w.querySelector('.err').textContent = ''; });
+  photoErr.classList.remove('show');
+}
+function enterEdit(){
+  nameInput.value = saved.name; emailInput.value = saved.email;
+  draft = { src: savedPhoto.src, file: savedPhoto.file };
+  clearErrors(); statusEl.textContent = '';
+  grid.classList.add('editing');
+  viewPanel.hidden = true; form.hidden = false;
+  nameInput.focus();
+}
+function leaveEdit(){
+  setPanel(false); clearErrors();
+  grid.classList.remove('editing');
+  form.hidden = true; viewPanel.hidden = false;
+  document.getElementById('editBtn').focus();
+}
+document.getElementById('editBtn').addEventListener('click', enterEdit);
+document.getElementById('cancelEdit').addEventListener('click', function(){
+  dropDraftURL(); draft = { src: savedPhoto.src, file: savedPhoto.file }; showPhoto(savedPhoto.src);
+  leaveEdit();
 });
 
 form.addEventListener('submit', function(e){
   e.preventDefault();
   var firstBad = null;
   inputs.forEach(function(el){ if (!el.disabled && !check(el) && !firstBad) firstBad = el; });
-  if (firstBad){ firstBad.focus(); status.textContent = ''; return; }
+  if (firstBad){ firstBad.focus(); return; }
 
   // Data siap dikirim ke backend (tabel Pengguna): nama, email, dan (jika diisi) password baru
   var data = new FormData(form);
-  if (photoFile.files[0]) data.append('photo', photoFile.files[0]);
+  if (draft.file) data.append('photo', draft.file);
+  if (!draft.src && savedPhoto.src) data.append('remove_photo', '1');
   console.log('Profile ready to save:', Object.fromEntries(data));
 
-  var name = document.getElementById('name').value.trim();
-  document.getElementById('shownName').textContent = name;
-  document.getElementById('shownEmail').textContent = document.getElementById('email').value.trim();
-  initial.textContent = name.charAt(0).toUpperCase();
-  if (!pwPanel.hidden) setPanel(false);
-  status.textContent = 'Your changes have been saved.';
+  saved.name = nameInput.value.trim(); saved.email = emailInput.value.trim();
+  if (savedPhoto.src && savedPhoto.src !== draft.src) URL.revokeObjectURL(savedPhoto.src);
+  savedPhoto = { src: draft.src, file: draft.file };
+
+  document.getElementById('vName').textContent = saved.name;
+  document.getElementById('vEmail').textContent = saved.email;
+  document.getElementById('shownName').textContent = saved.name;
+  document.getElementById('shownEmail').textContent = saved.email;
+  initial.textContent = saved.name.charAt(0).toUpperCase();
+  leaveEdit();
+  statusEl.textContent = 'Your changes have been saved.';
 });
+
+/* ---- Quote otomatis berganti (data sama dengan Home) ---- */
+var quotes = loadQuotes();
+var closing = document.getElementById('closing');
+var pQuote = document.getElementById('pQuote');
+var pSrc = document.getElementById('pSrc');
+var cur = Math.floor(Math.random() * quotes.length);
+var paused = false;
+var INTERVAL = 7000;
+
+function render(n){ pQuote.textContent = quotes[n].t; pSrc.textContent = quotes[n].s; }
+function nextQuote(){
+  if (paused || document.hidden || quotes.length < 2) return;
+  var n; do { n = Math.floor(Math.random() * quotes.length); } while (n === cur);
+  cur = n;
+  closing.classList.add('fade');
+  setTimeout(function(){ render(n); closing.classList.remove('fade'); }, 400);
+}
+render(cur);
+closing.addEventListener('mouseenter', function(){ paused = true; });   // berhenti saat kursor di atas quote
+closing.addEventListener('mouseleave', function(){ paused = false; });
+setInterval(nextQuote, INTERVAL);

@@ -1,17 +1,5 @@
 /* home.js : quote acak + tambah quote */
-var quotes = [
-  {t:'\u201CBe selfish,\u201D he whispered. \u201CBe brave.\u201D', s:'Babel, or the Necessity of Violence \u00B7 R.F. Kuang'},
-  {t:'\u201CA reader lives a thousand lives before he dies.\u201D', s:'A Dance with Dragons \u00B7 George R.R. Martin'},
-  {t:'\u201CBooks are a uniquely portable magic.\u201D', s:'On Writing \u00B7 Stephen King'},
-  {t:'\u201CI have always imagined that Paradise will be a kind of library.\u201D', s:'Jorge Luis Borges'},
-  {t:'\u201CSo many books, so little time.\u201D', s:'Frank Zappa'}
-];
-
-// Quote yang ditambahkan disimpan di browser (sementara, sampai ada database)
-try {
-  var saved = JSON.parse(localStorage.getItem('margin_quotes') || '[]');
-  quotes = quotes.concat(saved);
-} catch (e) {}
+var quotes = loadQuotes();
 
 var cur = 0;
 var box = document.getElementById('quoteBox');
