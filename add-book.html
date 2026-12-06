@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/sidebar.css">
+<link rel="stylesheet" href="css/page-card.css">
 <link rel="stylesheet" href="css/add-book.css">
 </head>
 <body>
@@ -66,8 +67,8 @@
     <a href="bookshelf.html" class="back"><svg><use href="#i-back"/></svg>Back</a>
 
     <div class="add-head">
-      <h1 id="t-add"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>Add a New Book</h1>
-      <p>Another book, another story to remember.</p>
+      <h1 id="t-add"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg><span id="pageTitle">Add a New Book</span></h1>
+      <p id="pageSub">Another book, another story to remember.</p>
       <div class="divider"><svg viewBox="0 0 80 60" aria-hidden="true"><use href="#i-bow"/></svg></div>
     </div>
 
@@ -96,6 +97,11 @@
           <p class="err"></p>
         </div>
         <div class="field">
+          <label for="author"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>Author <b class="req">*</b></label>
+          <input id="author" name="author" type="text" required placeholder="Enter the author's name...">
+          <p class="err"></p>
+        </div>
+        <div class="field">
           <label for="isbn"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>ISBN</label>
           <input id="isbn" name="isbn" type="text" inputmode="numeric" pattern="[0-9Xx\-]{10,17}" data-msg="Enter a valid ISBN (10 or 13 digits)." placeholder="Enter ISBN...">
           <p class="err"></p>
@@ -119,15 +125,19 @@
             <option value="" selected disabled>Choose a publisher...</option>
             <option value="1">Gramedia Pustaka Utama</option>
             <option value="2">Bentang Pustaka</option>
-            <option value="3">Penguin Books</option>
-            <option value="4">HarperCollins</option>
+            <option value="3">Atria Books</option>
+            <option value="4">Penguin Books</option>
+            <option value="5">Avery</option>
+            <option value="6">Picador</option>
+            <option value="7">Harper Voyager</option>
+            <option value="8">HarperCollins</option>
           </select>
           <p class="err"></p>
         </div>
 
         <div class="actions">
           <a href="bookshelf.html" class="btn outline">Cancel</a>
-          <button type="submit" class="btn">Add Book <svg><use href="#i-plus"/></svg></button>
+          <button type="submit" class="btn"><span id="submitLabel">Add Book</span> <svg><use href="#i-plus"/></svg></button>
         </div>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </div>
@@ -136,6 +146,7 @@
 </div>
 
 <script src="js/sidebar.js"></script>
+<script src="js/store.js"></script>
 <script src="js/add-book.js"></script>
 </body>
 </html>

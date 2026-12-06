@@ -1,16 +1,6 @@
 /* bookshelf.js : filter, cari, urut, hapus, statistik, quote otomatis */
 
-// Data contoh. Nanti diganti dari database (Koleksi_Rak + Buku + Penulis).
-// status: want | reading | completed | hold   (status_baca)
-// last = halaman_terakhir, started = tanggal_mulai, cover = path gambar upload (null = sampul polos)
-var books = [
-  {id:1, title:'A Little Book of Memories', author:'Tania K.', pages:320, status:'reading', last:208, started:'2026-11-20', cover:null},
-  {id:2, title:'The Seven Husbands of Evelyn Hugo', author:'Taylor Jenkins Reid', pages:400, status:'reading', last:160, started:'2026-12-01', cover:null},
-  {id:3, title:'Little Women', author:'Louisa May Alcott', pages:759, status:'completed', last:759, started:'2026-09-02', cover:null},
-  {id:4, title:'Atomic Habits', author:'James Clear', pages:320, status:'want', last:0, started:null, cover:null},
-  {id:5, title:'Before the Coffee Gets Cold', author:'Toshikazu Kawaguchi', pages:213, status:'hold', last:90, started:'2026-10-11', cover:null},
-  {id:6, title:'Babel, or the Necessity of Violence', author:'R.F. Kuang', pages:545, status:'completed', last:545, started:'2026-07-15', cover:null}
-];
+var books = Store.data.books;   // data bersama, lihat js/store.js
 
 var STATUS = {
   want:      {badge:'Want to Read', icon:'i-bookmark'},
@@ -40,7 +30,7 @@ function card(b){
   else cover.textContent = b.title;
   a.appendChild(cover);
 
-  a.appendChild(el('h3', null, b.title));
+  var h3 = el('h3'); var tl = el('a', null, b.title); tl.href = 'book.html?id=' + b.id; h3.appendChild(tl); a.appendChild(h3);
   a.appendChild(el('p', 'author', b.author));
 
   var meta = el('div', 'meta');
@@ -60,7 +50,7 @@ function card(b){
   a.appendChild(meta);
 
   var act = el('div', 'b-actions');
-  var read = el('a', 'ic'); read.href = 'tracker.html?book=' + b.id; read.title = 'Update progress'; read.setAttribute('aria-label', 'Update progress for ' + b.title); read.appendChild(icon('i-book'));
+  var read = el('a', 'ic'); read.href = 'book.html?id=' + b.id; read.title = 'Reading session'; read.setAttribute('aria-label', 'Open ' + b.title + ' and start a reading session'); read.appendChild(icon('i-play'));
   var edit = el('a', 'ic'); edit.href = 'add-book.html?edit=' + b.id; edit.title = 'Edit book'; edit.setAttribute('aria-label', 'Edit ' + b.title); edit.appendChild(icon('i-pencil'));
   var del = el('button', 'ic'); del.type = 'button'; del.title = 'Remove from shelf'; del.setAttribute('aria-label', 'Remove ' + b.title + ' from shelf'); del.appendChild(icon('i-trash'));
   del.addEventListener('click', function(){ askRemove(b); });
@@ -138,7 +128,7 @@ function askRemove(b){
 document.getElementById('confirmNo').addEventListener('click', function(){ dlg.close(); });
 dlg.addEventListener('click', function(e){ if (e.target === dlg) dlg.close(); });
 document.getElementById('confirmYes').addEventListener('click', function(){
-  if (pending){ books = books.filter(function(b){ return b.id !== pending.id; }); pending = null; }  // nanti: hapus dari database
+  if (pending){ Store.removeBook(pending.id); books = Store.data.books; pending = null; }  // nanti: hapus dari database
   dlg.close(); render();
 });
 
