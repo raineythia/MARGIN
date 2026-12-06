@@ -5,10 +5,10 @@ function $(id){ return document.getElementById(id); }
 function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
 var MOODS = [
-  {id:'happy', label:'Happy'}, {id:'calm', label:'Calm'}, {id:'inspired', label:'Inspired'},
-  {id:'sad', label:'Sad'}, {id:'confused', label:'Confused'}
+  {id:'happy', label:'Happy'}, {id:'lovely', label:'Lovely'}, {id:'flat', label:'Flat'}, {id:'sad', label:'Sad'}
 ];
-function moodLabel(id){ var m = MOODS.filter(function(x){ return x.id === id; })[0]; return m ? m.label : ''; }
+var LEGACY = {calm:'flat', inspired:'lovely', confused:'flat'};   // mood lama -> mood baru
+function moodLabel(id){ id = LEGACY[id] || id; var m = MOODS.filter(function(x){ return x.id === id; })[0]; return m ? m.label : ''; }
 
 /* ---- Cari buku dari ?id= ---- */
 var rawId = new URLSearchParams(location.search).get('id');

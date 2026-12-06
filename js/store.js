@@ -1,8 +1,8 @@
 /* store.js : data contoh + penyimpanan sementara di browser.
    Nanti diganti database (Buku, Penulis, Penerbit, Koleksi_Rak, Sesi_Baca, Kutipan).
-   Untuk reset ke data contoh: localStorage.removeItem('margin_data_v1') di Console browser. */
+   Untuk reset ke data contoh: localStorage.removeItem('margin_data_v2') di Console browser. */
 var Store = (function(){
-  var KEY = 'margin_data_v1';
+  var KEY = 'margin_data_v2';
   // status: want | reading | completed | hold   (status_baca)
   // last = halaman_terakhir, started = tanggal_mulai, cover = path gambar upload (null = sampul polos)
   var seed = {
@@ -16,11 +16,19 @@ var Store = (function(){
     ],
     // Sesi_Baca: start = halaman_awal, end = halaman_akhir, minutes = durasi_menit, mood = (usulan) id_mood
     sessions: [
-      {id:1, bookId:2, date:'2026-12-01', start:1,   end:62,  minutes:45, mood:'calm'},
-      {id:2, bookId:2, date:'2026-12-03', start:63,  end:110, minutes:38, mood:'happy'},
-      {id:3, bookId:2, date:'2026-12-05', start:111, end:160, minutes:42, mood:'inspired'},
-      {id:4, bookId:1, date:'2026-11-20', start:1,   end:100, minutes:80, mood:'calm'},
-      {id:5, bookId:1, date:'2026-11-28', start:101, end:208, minutes:95, mood:'happy'}
+      {id:1,  bookId:2, date:'2026-12-01', start:1,   end:62,  minutes:45,  mood:'lovely'},
+      {id:2,  bookId:2, date:'2026-12-03', start:63,  end:110, minutes:38,  mood:'happy'},
+      {id:3,  bookId:2, date:'2026-12-05', start:111, end:160, minutes:42,  mood:'happy'},
+      {id:4,  bookId:1, date:'2026-11-20', start:1,   end:100, minutes:80,  mood:'flat'},
+      {id:5,  bookId:1, date:'2026-11-28', start:101, end:208, minutes:95,  mood:'happy'},
+      {id:6,  bookId:3, date:'2026-09-02', start:1,   end:150, minutes:90,  mood:'happy'},
+      {id:7,  bookId:3, date:'2026-09-10', start:151, end:400, minutes:150, mood:'lovely'},
+      {id:8,  bookId:3, date:'2026-09-20', start:401, end:650, minutes:160, mood:'happy'},
+      {id:9,  bookId:3, date:'2026-10-02', start:651, end:759, minutes:70,  mood:'lovely'},
+      {id:10, bookId:6, date:'2026-07-15', start:1,   end:140, minutes:70,  mood:'flat'},
+      {id:11, bookId:6, date:'2026-07-22', start:141, end:330, minutes:110, mood:'sad'},
+      {id:12, bookId:6, date:'2026-08-03', start:331, end:545, minutes:120, mood:'lovely'},
+      {id:13, bookId:5, date:'2026-10-11', start:1,   end:90,  minutes:60,  mood:'sad'}
     ],
     // Kutipan: text = teks_kutipan, page = nomor_halaman
     quotes: [
