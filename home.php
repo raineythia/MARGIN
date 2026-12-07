@@ -55,7 +55,7 @@
       <svg><use href="#i-search"/></svg>
       <input type="search" placeholder="Search for a book..." aria-label="Search for a book">
     </label>
-    <div class="avatar"><i>R</i></div>
+    <div class="avatar"><i>S</i></div>
   </header>
 
   <!-- Quote yang bisa diacak -->

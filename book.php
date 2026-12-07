@@ -1,3 +1,77 @@
+<?php
+require 'koneksi.php';
+$id_pengguna = 1;
+
+$sql_rak = "SELECT kr.id_koleksi, kr.status_baca, kr.halaman_terakhir, kr.tanggal_mulai, b.id_buku, b.judul, b.isbn, b.jumlah_halaman, b.tahun_terbit, b.sampul, p.nama_penerbit,
+GROUP_CONCAT(pn.nama_penulis SEPARATOR ', ') AS penulis
+            FROM koleksi_rak kr
+            JOIN buku b ON kr.id_buku = b.id_buku
+            LEFT JOIN penerbit p ON b.id_penerbit = p.id_penerbit
+            LEFT JOIN ditulis_oleh d ON b.id_buku = d.id_buku
+            LEFT JOIN penulis pn ON d.id_penulis = pn.id_penulis
+            WHERE kr.id_pengguna = $id_pengguna
+            GROUP BY kr.id_koleksi
+            ORDER BY kr.id_koleksi DESC";
+$res_rak = mysqli_query($conn, $sql_rak);
+$daftar_buku = [];
+$status_map = ['Want to Read' => 'want', 'Currently Reading' => 'reading', 'Completed' => 'completed', 'On Hold' => 'hold'];
+
+while($row = mysqli_fetch_assoc($res_rak)){
+    $daftar_buku[] = [
+        'id'        => (int) $row['id_buku'],
+        'title'     => $row['judul'],
+        'author'    => $row['penulis'] ?? 'Unknown Author',
+        'publisher' => $row['nama_penerbit'] ?? '',
+        'year'      => (int) $row['tahun_terbit'],
+        'isbn'      => $row['isbn'] ?? '',
+        'pages'     => (int) $row['jumlah_halaman'],
+        'status'    => $status_map[$row['status_baca']] ?? 'want',
+        'last'      => (int) $row['halaman_terakhir'],
+        'started'   => $row['tanggal_mulai'],
+        'cover'     => !empty($row['sampul']) ? $row['sampul'] : null
+    ];
+}
+
+$sql_sesi = "SELECT sb.id_sesi, kr.id_buku, sb.tanggal_sesi, sb.halaman_awal, sb.halaman_akhir, sb.durasi
+             FROM sesi_baca sb
+             JOIN koleksi_rak kr ON sb.id_koleksi = kr.id_koleksi
+             WHERE kr.id_pengguna = $id_pengguna
+             ORDER BY sb.tanggal_sesi DESC, sb.id_sesi DESC";
+$res_sesi = mysqli_query($conn, $sql_sesi);
+$daftar_sesi = [];
+if($res_sesi){
+    while($s = mysqli_fetch_assoc($res_sesi)){
+        $daftar_sesi[] = [
+            'id'      => (int) $s['id_sesi'],
+            'bookId'  => (int) $s['id_buku'],
+            'date'    => $s['tanggal_sesi'],
+            'start'   => (int) $s['halaman_awal'],
+            'end'     => (int) $s['halaman_akhir'],
+            'minutes' => (int) $s['durasi_menit'],
+            'mood'    => null
+        ];
+    }
+}
+
+$sql_kutipan = "SELECT k.id_kutipan, kr.id_buku, k.teks_kutipan, k.nomor_halaman
+                FROM kutipan k
+                JOIN koleksi_rak kr ON k.id_koleksi = kr.id_koleksi
+                WHERE kr.id_pengguna = $id_pengguna
+                ORDER BY k.id_kutipan DESC";
+$res_kutipan = mysqli_query($conn, $sql_kutipan);
+$daftar_kutipan = [];
+if($res_kutipan){
+    while($q = mysqli_fetch_assoc($res_kutipan)){
+        $daftar_kutipan[] = [
+            'id'     => (int) $q['id_kutipan'],
+            'bookId' => (int) $q['id_buku'],
+            'text'   => $q['teks_kutipan'],
+            'page'   => $q['nomor_halaman'] ? (int) $q['nomor_halaman'] : null
+        ];
+    }
+}
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -257,9 +331,14 @@
   <div class="dlg-actions"><button type="button" class="btn" data-close>Close</button></div>
 </dialog>
 
+<script>
+window.DB_BOOKS = <?= json_encode($daftar_buku, JSON_UNESCAPED_UNICODE) ?>;
+window.DB_SESSIONS = <?= json_encode($daftar_sesi, JSON_UNESCAPED_UNICODE) ?>;
+window.DB_QUOTES = <?= json_encode($daftar_kutipan, JSON_UNESCAPED_UNICODE) ?>;
+</script>
 <script src="js/sidebar.js"></script>
-<script src="js/store.js"></script>
+<script src="js/store.js?v=2"></script>
 <script src="js/quotes.js"></script>
-<script src="js/book.js"></script>
+<script src="js/book.js?v=2"></script>
 </body>
 </html>

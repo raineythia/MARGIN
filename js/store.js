@@ -40,6 +40,9 @@ var Store = (function(){
   var data = null;
   try { var raw = localStorage.getItem(KEY); data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
   if (!data || !data.books) data = clone(seed);
+  if (Array.isArray(window.DB_BOOKS)) data.books = window.DB_BOOKS;
+  if (Array.isArray(window.DB_SESSIONS)) data.sessions = window.DB_SESSIONS;
+  if (Array.isArray(window.DB_QUOTES)) data.quotes = window.DB_QUOTES;
 
   return {
     data: data,

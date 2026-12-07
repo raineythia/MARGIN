@@ -1,3 +1,74 @@
+<?php
+require 'koneksi.php';
+
+$id_pengguna = 1;
+$pesan_error = "";
+
+
+// simpan form
+if($_SERVER['REQUEST_METHOD'] === 'POST'){
+  $judul          = mysqli_real_escape_string($conn, trim($_POST['title'] ?? ''));
+  $nama_penulis   = mysqli_real_escape_string($conn, trim($_POST['author'] ?? ''));
+  $isbn_input     = trim($_POST['isbn'] ?? '');
+  $isbn           = ($isbn_input !== '') ? "'" . mysqli_real_escape_string($conn, $isbn_input) . "'" : "NULL";
+  $jumlah_halaman = (int) ($_POST['pages'] ?? 0);
+  $tahun_terbit   = (int) ($_POST['year'] ?? 0);
+  $id_penerbit    = !empty($_POST['publisher']) ? (int) $_POST['publisher'] : "NULL";
+
+// up sampul
+  $nama_sampul = "NULL";
+  if(isset($_FILES['cover']) && $_FILES['cover']['error'] !== UPLOAD_ERR_NO_FILE){
+      if($_FILES['cover']['error'] === UPLOAD_ERR_OK){
+          $ekstensi = strtolower(pathinfo($_FILES['cover']['name'], PATHINFO_EXTENSION));
+          if(in_array($ekstensi, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'jfif'])){
+              if(!is_dir('img/covers')){
+                  mkdir('img/covers', 0777, true);
+              }
+              $nama_file_baru = time() . '_' . uniqid() . '.' . $ekstensi;
+              $tujuan = 'img/covers/' . $nama_file_baru;
+              if(move_uploaded_file($_FILES['cover']['tmp_name'], $tujuan)){
+                  $nama_sampul = "'" . mysqli_real_escape_string($conn, $tujuan) . "'";
+              }
+          }
+      } else {
+          $pesan_error = "Upload gambar gagal (kode error: " . $_FILES['cover']['error'] . ", pastikan ukuran file kurang dari 2MB).";
+      }
+  }
+
+  if($judul !== '' && $nama_penulis !== '' && $jumlah_halaman > 0 && $tahun_terbit > 0){
+    // insert ke tabel buku
+    $sql_buku = "INSERT INTO buku (judul, isbn, jumlah_halaman, tahun_terbit, sampul, id_penerbit) VALUES ('$judul', $isbn, $jumlah_halaman, $tahun_terbit, $nama_sampul, $id_penerbit)";
+    
+    if(mysqli_query($conn, $sql_buku)){
+      $id_buku = mysqli_insert_id($conn);
+
+      // insert ke tabel penulis
+      $cek_penulis = mysqli_query($conn, "SELECT id_penulis FROM penulis WHERE nama_penulis = '$nama_penulis' LIMIT 1");
+      if(mysqli_num_rows($cek_penulis) > 0){
+        $id_penulis = mysqli_fetch_assoc($cek_penulis)['id_penulis'];
+      } else {
+        mysqli_query($conn, "INSERT INTO penulis (nama_penulis) VALUES ('$nama_penulis')");
+        $id_penulis = mysqli_insert_id($conn);
+      }
+
+      // insert relasi ke tabel ditulis_oleh & koleksi_rak
+      mysqli_query($conn, "INSERT INTO ditulis_oleh (id_buku, id_penulis) VALUES ($id_buku, $id_penulis)");
+      mysqli_query($conn, "INSERT INTO koleksi_rak (id_pengguna, id_buku, status_baca, halaman_terakhir) VALUES ($id_pengguna, $id_buku, 'Want to Read', 0)");
+
+      header("Location: bookshelf.php?status=added");
+      exit;
+    } else {
+      $pesan_error = "Gagal menyimpan buku: " . mysqli_error($conn);
+    }
+  } else {
+    $pesan_error = "Harap lengkapi semua kolom wajib (*).";
+  }
+}
+
+// untuk dropdown penerbit
+$query_penerbit = mysqli_query($conn, "SELECT id_penerbit, nama_penerbit FROM penerbit ORDER BY id_penerbit ASC");
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -57,7 +128,7 @@
 <div class="main">
   <header class="topbar">
     <button class="toggle" id="toggle" aria-label="Toggle menu" aria-expanded="true"><svg><use href="#i-menu"/></svg></button>
-    <div class="avatar"><i>R</i></div>
+    <div class="avatar"><i>S</i></div>
   </header>
 
   <section class="add-card" aria-labelledby="t-add">
@@ -72,7 +143,11 @@
       <div class="divider"><svg viewBox="0 0 80 60" aria-hidden="true"><use href="#i-bow"/></svg></div>
     </div>
 
-    <form id="bookForm" class="add-grid" novalidate>
+    <?php if($pesan_error !== ""){ ?>
+    <p class="err" style="text-align:center; margin_bottom:1rem;"><?=  htmlspecialchars($pesan_error) ?></p>
+    <?php } ?>
+
+    <form id="bookForm" class="add-grid" action="add-book.php" method="POST" enctype="multipart/form-data">
       <!-- Cover: murni upload dari pengguna -->
       <div>
         <div class="drop" id="drop">
@@ -123,14 +198,11 @@
           <!-- Isi option diambil dari tabel Penerbit (backend) -->
           <select id="publisher" name="publisher" required>
             <option value="" selected disabled>Choose a publisher...</option>
-            <option value="1">Gramedia Pustaka Utama</option>
-            <option value="2">Bentang Pustaka</option>
-            <option value="3">Atria Books</option>
-            <option value="4">Penguin Books</option>
-            <option value="5">Avery</option>
-            <option value="6">Picador</option>
-            <option value="7">Harper Voyager</option>
-            <option value="8">HarperCollins</option>
+            <?php while($pub = mysqli_fetch_assoc($query_penerbit)){ ?>
+              <option value="<?= $pub['id_penerbit'] ?>">
+                <?= htmlspecialchars($pub['nama_penerbit']) ?>
+              </option>
+            <?php } ?>
           </select>
           <p class="err"></p>
         </div>
@@ -146,7 +218,33 @@
 </div>
 
 <script src="js/sidebar.js"></script>
-<script src="js/store.js"></script>
-<script src="js/add-book.js"></script>
+<script>
+  const drop = document.getElementById('drop');
+  const coverInput = document.getElementById('cover');
+  const chooseBtn = document.getElementById('chooseBtn');
+  const preview = document.getElementById('preview');
+  const removeBtn = document.getElementById('removeBtn');
+
+  chooseBtn.addEventListener('click', () => coverInput.click());
+  drop.addEventListener('click', (e) => {
+    if(e.target === drop || e.target.closest('.drop-inner')){ coverInput.click(); }
+  });
+  coverInput.addEventListener('change', () => {
+    const file = coverInput.files[0];
+    if(file){
+      preview.src = URL.createObjectURL(file);
+      preview.hidden = false;
+      removeBtn.hidden = false;
+      drop.querySelector('.drop-inner').hidden = true;
+    }
+  });
+  removeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    coverInput.value = '';
+    preview.hidden = true;
+    removeBtn.hidden = true;
+    drop.querySelector('.drop-inner').hidden = false;
+  });
+  </script>
 </body>
 </html>

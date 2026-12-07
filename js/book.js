@@ -31,6 +31,16 @@ function mySessions(){
     .sort(function(a, b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id; });
 }
 function persist(){ Store.save(); }
+
+function syncDB(payload){
+  payload.bookId = book.id;
+  fetch('api_book.php', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  });
+}
+
 var toastTimer = null;
 function toast(msg){
   var t = $('toast'); t.textContent = msg; clearTimeout(toastTimer);
@@ -102,6 +112,7 @@ $('statusSel').addEventListener('change', function(){
   else if (prev === 'completed') book.last = 0;      // membaca ulang dari awal
   if (next === 'reading' && !book.started) book.started = today();
   persist(); render();
+  syncDB({action: 'update_progress', status: book.status, last: book.last, started: book.started});
   toast(next === 'completed' ? 'Marked as completed. Well done!' : 'Status updated.');
 });
 
@@ -136,6 +147,7 @@ quoteForm.addEventListener('submit', function(e){
     localStorage.setItem('margin_quotes', JSON.stringify(pool));
   } catch (err) {}
   persist(); $('quoteDialog').close(); render(); toast('Quote saved.');
+  syncDB({action: 'add_quote', text: text, page: page >= 1 ? page : null});
 });
 
 /* ---- Update halaman manual ---- */
@@ -153,6 +165,7 @@ pageForm.addEventListener('submit', function(e){
   if (n >= book.pages) book.status = 'completed';
   else { if (book.status === 'completed') book.status = 'reading'; if (n > 0 && book.status === 'want') book.status = 'reading'; if (n > 0 && !book.started) book.started = today(); }
   persist(); $('pageDialog').close(); render(); toast(n >= book.pages ? 'You reached the last page. Completed!' : 'Page updated.');
+  syncDB({action: 'update_progress', status: book.status, last: book.last, started: book.started});
 });
 
 /* ---- Riwayat sesi ---- */
@@ -269,6 +282,7 @@ $('stDone').addEventListener('submit', function(e){
   var finished = n >= book.pages;
   book.status = finished ? 'completed' : 'reading';
   persist(); sdlg.close(); render();
+  syncDB({action: 'add_session', date: today(), start: startPage, end: n, minutes: Number($('dMin').dataset.v), mood: picked ? picked.value : null, status: book.status, started: book.started});
   toast(finished ? 'Session saved. You finished the book!' : 'Session saved. You are on page ' + n + ' of ' + book.pages + '.');
 });
 
