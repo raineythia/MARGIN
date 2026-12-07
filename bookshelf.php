@@ -47,11 +47,11 @@
     <div class="tag">Read · Reflect · Remember</div>
   </div>
   <nav class="nav">
-    <a href="home.html" title="Home"><svg><use href="#i-home"/></svg><span>Home</span></a>
-    <a href="bookshelf.html" class="active" title="My Bookshelf" aria-current="page"><svg><use href="#i-book"/></svg><span>My Bookshelf</span></a>
-    <a href="journal.html" title="Between The Lines Journal"><svg><use href="#i-feather"/></svg><span>Between The Lines Journal</span></a>
-    <a href="recap.html" title="Stats &amp; Recap"><svg><use href="#i-chart"/></svg><span>Stats &amp; Recap</span></a>
-    <a href="profile.html" title="Profile"><svg><use href="#i-user"/></svg><span>Profile</span></a>
+    <a href="home.php" title="Home"><svg><use href="#i-home"/></svg><span>Home</span></a>
+    <a href="bookshelf.php" class="active" title="My Bookshelf" aria-current="page"><svg><use href="#i-book"/></svg><span>My Bookshelf</span></a>
+    <a href="journal.php" title="Between The Lines Journal"><svg><use href="#i-feather"/></svg><span>Between The Lines Journal</span></a>
+    <a href="recap.php" title="Stats &amp; Recap"><svg><use href="#i-chart"/></svg><span>Stats &amp; Recap</span></a>
+    <a href="profile.php" title="Profile"><svg><use href="#i-user"/></svg><span>Profile</span></a>
   </nav>
   <div class="side-art"><svg viewBox="0 0 120 120"><use href="#i-branch"/></svg></div>
 </aside>
@@ -95,7 +95,7 @@
           <option value="progress">Sort by: Progress</option>
         </select>
       </div>
-      <a href="add-book.html" class="btn"><svg><use href="#i-plus"/></svg>Add Book</a>
+      <a href="add-book.php" class="btn"><svg><use href="#i-plus"/></svg>Add Book</a>
     </div>
 
     <p class="count" id="count" aria-live="polite"></p>
@@ -105,7 +105,7 @@
       <svg class="empty-icon" aria-hidden="true"><use href="#i-bookplus"/></svg>
       <p id="emptyText"></p>
       <p class="empty-sub" id="emptySub"></p>
-      <a href="add-book.html" class="btn soft" id="emptyAdd"><svg><use href="#i-plus"/></svg>Add a Book</a>
+      <a href="add-book.php" class="btn soft" id="emptyAdd"><svg><use href="#i-plus"/></svg>Add a Book</a>
       <button type="button" class="btn soft" id="emptyReset" hidden>Show all books</button>
     </div>
 

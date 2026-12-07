@@ -46,11 +46,11 @@
     <div class="tag">Read · Reflect · Remember</div>
   </div>
   <nav class="nav">
-    <a href="home.html" title="Home"><svg><use href="#i-home"/></svg><span>Home</span></a>
-    <a href="bookshelf.html" title="My Bookshelf"><svg><use href="#i-book"/></svg><span>My Bookshelf</span></a>
-    <a href="journal.html" title="Between The Lines Journal"><svg><use href="#i-feather"/></svg><span>Between The Lines Journal</span></a>
-    <a href="recap.html" title="Stats &amp; Recap"><svg><use href="#i-chart"/></svg><span>Stats &amp; Recap</span></a>
-    <a href="profile.html" class="active" title="Profile" aria-current="page"><svg><use href="#i-user"/></svg><span>Profile</span></a>
+    <a href="home.php" title="Home"><svg><use href="#i-home"/></svg><span>Home</span></a>
+    <a href="bookshelf.php" title="My Bookshelf"><svg><use href="#i-book"/></svg><span>My Bookshelf</span></a>
+    <a href="journal.php" title="Between The Lines Journal"><svg><use href="#i-feather"/></svg><span>Between The Lines Journal</span></a>
+    <a href="recap.php" title="Stats &amp; Recap"><svg><use href="#i-chart"/></svg><span>Stats &amp; Recap</span></a>
+    <a href="profile.php" class="active" title="Profile" aria-current="page"><svg><use href="#i-user"/></svg><span>Profile</span></a>
   </nav>
   <div class="side-art"><svg viewBox="0 0 120 120"><use href="#i-branch"/></svg></div>
 </aside>
@@ -100,7 +100,7 @@
             <div class="info-row"><dt><svg><use href="#i-lock"/></svg>Password</dt><dd>••••••••</dd></div>
           </dl>
           <div class="actions">
-            <a href="login.html" class="btn outline"><svg><use href="#i-logout"/></svg>Log Out</a>
+            <a href="login.php" class="btn outline"><svg><use href="#i-logout"/></svg>Log Out</a>
             <button type="button" class="btn" id="editBtn"><svg><use href="#i-pencil"/></svg>Edit Profile</button>
           </div>
           <p class="status" id="status" role="status" aria-live="polite"></p>

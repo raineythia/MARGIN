@@ -25,11 +25,11 @@
     <div class="tag">Read · Reflect · Remember</div>
   </div>
   <nav class="nav">
-    <a href="home.html" class="active" title="Home"><svg><use href="#i-home"/></svg><span>Home</span></a>
-    <a href="bookshelf.html" title="My Bookshelf"><svg><use href="#i-book"/></svg><span>My Bookshelf</span></a>
-    <a href="journal.html" title="Between The Lines Journal"><svg><use href="#i-feather"/></svg><span>Between The Lines Journal</span></a>
-    <a href="recap.html" title="Stats &amp; Recap"><svg><use href="#i-chart"/></svg><span>Stats &amp; Recap</span></a>
-    <a href="profile.html" title="Profile"><svg><use href="#i-user"/></svg><span>Profile</span></a>
+    <a href="home.php" class="active" title="Home"><svg><use href="#i-home"/></svg><span>Home</span></a>
+    <a href="bookshelf.php" title="My Bookshelf"><svg><use href="#i-book"/></svg><span>My Bookshelf</span></a>
+    <a href="journal.php" title="Between The Lines Journal"><svg><use href="#i-feather"/></svg><span>Between The Lines Journal</span></a>
+    <a href="recap.php" title="Stats &amp; Recap"><svg><use href="#i-chart"/></svg><span>Stats &amp; Recap</span></a>
+    <a href="profile.php" title="Profile"><svg><use href="#i-user"/></svg><span>Profile</span></a>
   </nav>
   <div class="side-art"><svg viewBox="0 0 120 120"><use href="#i-branch"/></svg></div>
 </aside>

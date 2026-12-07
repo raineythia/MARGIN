@@ -52,7 +52,7 @@ function render(){
   $('mYear').textContent = book.year || '–';
   $('mPub').textContent = book.publisher || '–';
   $('statusSel').value = book.status;
-  $('reflectLink').href = 'journal.html?book=' + book.id;
+  $('reflectLink').href = 'journal.php?book=' + book.id;
 
   var p = pct();
   $('topFill').style.width = p + '%'; $('topPct').textContent = p + '%'; $('topBar').setAttribute('aria-valuenow', p);

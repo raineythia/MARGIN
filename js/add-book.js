@@ -105,7 +105,7 @@ form.addEventListener('submit', function(e){
     }
     Store.save();
     statusEl.textContent = msg;
-    setTimeout(function(){ location.href = 'bookshelf.html'; }, 900);
+    setTimeout(function(){ location.href = 'bookshelf.php'; }, 900);
   }
   if (fileInput.files[0]) shrinkImage(fileInput.files[0], finishSave);
   else finishSave(existingCover);
@@ -124,7 +124,7 @@ function shrinkImage(file, done){
   img.src = url;
 }
 
-/* ---- Mode edit: /add-book.html?edit=ID ---- */
+/* ---- Mode edit: /add-book.php?edit=ID ---- */
 var editId = new URLSearchParams(location.search).get('edit');
 var editing = editId ? Store.data.books.filter(function(b){ return b.id === Number(editId); })[0] : null;
 if (editing){

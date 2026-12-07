@@ -30,7 +30,7 @@ function card(b){
   else cover.textContent = b.title;
   a.appendChild(cover);
 
-  var h3 = el('h3'); var tl = el('a', null, b.title); tl.href = 'book.html?id=' + b.id; h3.appendChild(tl); a.appendChild(h3);
+  var h3 = el('h3'); var tl = el('a', null, b.title); tl.href = 'book.php?id=' + b.id; h3.appendChild(tl); a.appendChild(h3);
   a.appendChild(el('p', 'author', b.author));
 
   var meta = el('div', 'meta');
@@ -50,8 +50,8 @@ function card(b){
   a.appendChild(meta);
 
   var act = el('div', 'b-actions');
-  var read = el('a', 'ic'); read.href = 'book.html?id=' + b.id; read.title = 'Reading session'; read.setAttribute('aria-label', 'Open ' + b.title + ' and start a reading session'); read.appendChild(icon('i-play'));
-  var edit = el('a', 'ic'); edit.href = 'add-book.html?edit=' + b.id; edit.title = 'Edit book'; edit.setAttribute('aria-label', 'Edit ' + b.title); edit.appendChild(icon('i-pencil'));
+  var read = el('a', 'ic'); read.href = 'book.php?id=' + b.id; read.title = 'Reading session'; read.setAttribute('aria-label', 'Open ' + b.title + ' and start a reading session'); read.appendChild(icon('i-play'));
+  var edit = el('a', 'ic'); edit.href = 'add-book.php?edit=' + b.id; edit.title = 'Edit book'; edit.setAttribute('aria-label', 'Edit ' + b.title); edit.appendChild(icon('i-pencil'));
   var del = el('button', 'ic'); del.type = 'button'; del.title = 'Remove from shelf'; del.setAttribute('aria-label', 'Remove ' + b.title + ' from shelf'); del.appendChild(icon('i-trash'));
   del.addEventListener('click', function(){ askRemove(b); });
   act.appendChild(read); act.appendChild(edit); act.appendChild(del);

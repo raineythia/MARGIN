@@ -39,11 +39,11 @@
     <div class="tag">Read · Reflect · Remember</div>
   </div>
   <nav class="nav">
-    <a href="home.html" class="active" title="Home"><svg><use href="#i-home"/></svg><span>Home</span></a>
-    <a href="bookshelf.html" title="My Bookshelf"><svg><use href="#i-book"/></svg><span>My Bookshelf</span></a>
-    <a href="journal.html" title="Between The Lines Journal"><svg><use href="#i-feather"/></svg><span>Between The Lines Journal</span></a>
-    <a href="recap.html" title="Stats &amp; Recap"><svg><use href="#i-chart"/></svg><span>Stats &amp; Recap</span></a>
-    <a href="profile.html" title="Profile"><svg><use href="#i-user"/></svg><span>Profile</span></a>
+    <a href="home.php" class="active" title="Home"><svg><use href="#i-home"/></svg><span>Home</span></a>
+    <a href="bookshelf.php" title="My Bookshelf"><svg><use href="#i-book"/></svg><span>My Bookshelf</span></a>
+    <a href="journal.php" title="Between The Lines Journal"><svg><use href="#i-feather"/></svg><span>Between The Lines Journal</span></a>
+    <a href="recap.php" title="Stats &amp; Recap"><svg><use href="#i-chart"/></svg><span>Stats &amp; Recap</span></a>
+    <a href="profile.php" title="Profile"><svg><use href="#i-user"/></svg><span>Profile</span></a>
   </nav>
   <div class="side-art"><svg viewBox="0 0 120 120"><use href="#i-branch"/></svg></div>
 </aside>
@@ -80,7 +80,7 @@
       <section class="panel" aria-labelledby="t-recap">
         <div class="row">
           <h2 id="t-recap"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>Your Reading Journey</h2>
-          <a href="recap.html" class="more">View Details <svg><use href="#i-arrow"/></svg></a>
+          <a href="recap.php" class="more">View Details <svg><use href="#i-arrow"/></svg></a>
         </div>
         <div class="recap">
           <div class="stat"><svg><use href="#i-book"/></svg><b>6</b><small>Books Finished</small></div>
@@ -101,7 +101,7 @@
             <div class="pbar"><div class="progress" role="progressbar" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100"><i></i></div><span>65%</span></div>
             <div class="hint">Past the halfway mark. Keep turning the pages.</div>
           </div>
-          <a href="book.html?id=1" class="btn">Update Progress <svg><use href="#i-arrow"/></svg></a>
+          <a href="book.php?id=1" class="btn">Update Progress <svg><use href="#i-arrow"/></svg></a>
         </div>
       </section>
     </div>
@@ -111,21 +111,21 @@
       <section class="panel" aria-labelledby="t-journal">
         <div class="row">
           <h2 id="t-journal"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>Between The Lines Journal</h2>
-          <a href="journal.html" class="more">Open <svg><use href="#i-arrow"/></svg></a>
+          <a href="journal.php" class="more">Open <svg><use href="#i-arrow"/></svg></a>
         </div>
         <div class="entry">
           <q>Some lines quietly stay longer than the story itself.</q>
           <small>Latest entry · 28 November</small>
           <span class="chip">Calm</span>
         </div>
-        <a href="journal.html" class="btn soft">Write a new entry</a>
+        <a href="journal.php" class="btn soft">Write a new entry</a>
       </section>
 
       <!-- Ajakan membaca -->
       <section class="panel ask" aria-labelledby="t-ask">
         <h2 id="t-ask">Reading something new?</h2>
         <p>Give it a place on your shelf and let the story begin.</p>
-        <a href="add-book.html" class="btn"><svg><use href="#i-plus"/></svg>Add a book</a>
+        <a href="add-book.php" class="btn"><svg><use href="#i-plus"/></svg>Add a book</a>
       </section>
     </div>
   </div>
