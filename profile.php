@@ -1,3 +1,34 @@
+<?php
+require 'koneksi.php';
+$id_pengguna = 1;
+
+// 1. Ambil data akun pengguna
+$q_user = mysqli_query($conn, "SELECT id_pengguna, nama, email FROM pengguna WHERE id_pengguna = $id_pengguna LIMIT 1");
+$user = ($q_user && mysqli_num_rows($q_user) > 0) ? mysqli_fetch_assoc($q_user) : ['nama' => 'Suha', 'email' => 'suha@example.com'];
+$inisial = strtoupper(mb_substr($user['nama'], 0, 1));
+
+// Cek file foto profil berdasarkan id_pengguna
+$avatar_files = glob(__DIR__ . '/img/pfp/user_' . $id_pengguna . '.*');
+$avatar_url = !empty($avatar_files) ? 'img/pfp/' . basename($avatar_files[0]) . '?t=' . filemtime($avatar_files[0]) : '';
+
+// 2. Ambil kutipan milik pengguna untuk bagian penutup di bawah
+$q_kutipan = mysqli_query($conn, "SELECT k.teks_kutipan, k.nomor_halaman, b.judul
+                                  FROM kutipan k
+                                  JOIN koleksi_rak kr ON k.id_koleksi = kr.id_koleksi
+                                  JOIN buku b ON kr.id_buku = b.id_buku
+                                  WHERE kr.id_pengguna = $id_pengguna
+                                  ORDER BY k.id_kutipan DESC");
+$db_quotes = [];
+if($q_kutipan){
+    while($qt = mysqli_fetch_assoc($q_kutipan)){
+        $db_quotes[] = [
+            't' => '“' . $qt['teks_kutipan'] . '”',
+            's' => $qt['judul'] . ($qt['nomor_halaman'] ? ' · p. ' . $qt['nomor_halaman'] : '')
+        ];
+    }
+}
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,19 +104,18 @@
 
     <div class="profile-grid" id="profileGrid">
       <!-- Foto profil: murni upload dari pengguna -->
-      <aside class="id-card" aria-label="Your profile picture">
-        <div class="avatar-wrap">
+      <div class="avatar-wrap">
           <div class="photo" id="photo">
-            <span id="initial">S</span>
-            <img id="photoImg" alt="Your profile picture" hidden>
+            <span id="initial" <?= $avatar_url ? 'hidden' : '' ?>><?= htmlspecialchars($inisial) ?></span>
+            <img id="photoImg" src="<?= htmlspecialchars($avatar_url) ?>" alt="Your profile picture" <?= $avatar_url ? '' : 'hidden' ?>>
           </div>
           <button type="button" class="edit edit-only" id="editPhoto" aria-label="Change profile picture"><svg><use href="#i-pencil"/></svg></button>
         </div>
-        <h2 id="shownName">Suha</h2>
-        <p class="mail" id="shownEmail">suha@example.com</p>
+        <h2 id="shownName"><?= htmlspecialchars($user['nama']) ?></h2>
+        <p class="mail" id="shownEmail"><?= htmlspecialchars($user['email']) ?></p>
         <div class="divider small"><svg viewBox="0 0 80 60" aria-hidden="true"><use href="#i-bow"/></svg></div>
         <button type="button" class="btn soft edit-only" id="changePhoto"><svg><use href="#i-camera"/></svg>Change Profile Picture</button>
-        <button type="button" class="link edit-only" id="removePhoto" hidden>Remove photo</button>
+        <button type="button" class="link edit-only" id="removePhoto" <?= $avatar_url ? '' : 'hidden' ?>>Remove photo</button>
         <p class="err photo-err" id="photoErr" role="alert"></p>
         <input type="file" id="photoFile" accept="image/*" hidden>
       </aside>
@@ -95,8 +125,8 @@
         <div id="viewPanel">
           <h2 class="sec"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>Account Information</h2>
           <dl class="info">
-            <div class="info-row"><dt><svg><use href="#i-user"/></svg>Name</dt><dd id="vName">Suha</dd></div>
-            <div class="info-row"><dt><svg><use href="#i-mail"/></svg>Email</dt><dd id="vEmail">suha@example.com</dd></div>
+            <div class="info-row"><dt><svg><use href="#i-user"/></svg>Name</dt><dd id="vName"><?= htmlspecialchars($user['nama']) ?></dd></div>
+            <div class="info-row"><dt><svg><use href="#i-mail"/></svg>Email</dt><dd id="vEmail"><?= htmlspecialchars($user['email']) ?></dd></div>
             <div class="info-row"><dt><svg><use href="#i-lock"/></svg>Password</dt><dd>••••••••</dd></div>
           </dl>
           <div class="actions">
@@ -111,13 +141,13 @@
           <h2 class="sec"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>Edit Profile</h2>
           <div class="field">
           <label for="name"><svg><use href="#i-user"/></svg>Name <b class="req">*</b></label>
-          <input id="name" name="name" type="text" value="Suha" required maxlength="100" autocomplete="name">
+          <input id="name" name="name" type="text" value="<?= htmlspecialchars($user['nama']) ?>" required maxlength="100" autocomplete="name">
           <p class="err"></p>
         </div>
 
         <div class="field">
           <label for="email"><svg><use href="#i-mail"/></svg>Email <b class="req">*</b></label>
-          <input id="email" name="email" type="email" value="suha@example.com" required data-msg="Enter a valid email address." autocomplete="email">
+          <input id="email" name="email" type="email" value="<?= htmlspecialchars($user['email']) ?>" required data-msg="Enter a valid email address." autocomplete="email">
           <p class="err"></p>
         </div>
 
@@ -161,8 +191,11 @@
   </section>
 </div>
 
+<script>
+window.DB_HOME_QUOTES = <?= json_encode($db_quotes, JSON_UNESCAPED_UNICODE) ?>;
+</script>
 <script src="js/sidebar.js"></script>
 <script src="js/quotes.js"></script>
-<script src="js/profile.js"></script>
+<script src="js/profile.js?v=3"></script>
 </body>
 </html>

@@ -16,8 +16,9 @@ var photoImg = document.getElementById('photoImg');
 var initial = document.getElementById('initial');
 var removeBtn = document.getElementById('removePhoto');
 var photoErr = document.getElementById('photoErr');
-var savedPhoto = { src: null, file: null };
-var draft = { src: null, file: null };
+var existingSrc = photoImg.getAttribute('src') || null;
+var savedPhoto = { src: existingSrc, file: null };
+var draft = { src: existingSrc, file: null };
 
 function showPhoto(src){
   if (src){ photoImg.src = src; photoImg.hidden = false; initial.hidden = true; }
@@ -121,27 +122,64 @@ form.addEventListener('submit', function(e){
   inputs.forEach(function(el){ if (!el.disabled && !check(el) && !firstBad) firstBad = el; });
   if (firstBad){ firstBad.focus(); return; }
 
-  // Data siap dikirim ke backend (tabel Pengguna): nama, email, dan (jika diisi) password baru
-  var data = new FormData(form);
-  if (draft.file) data.append('photo', draft.file);
-  if (!draft.src && savedPhoto.src) data.append('remove_photo', '1');
-  console.log('Profile ready to save:', Object.fromEntries(data));
+  var payload = {
+    action: 'update_profile',
+    name: nameInput.value.trim(),
+    email: emailInput.value.trim(),
+    current_password: pwPanel.hidden ? '' : document.getElementById('pwCurrent').value,
+    new_password: pwPanel.hidden ? '' : pwNew.value
+  };
 
-  saved.name = nameInput.value.trim(); saved.email = emailInput.value.trim();
-  if (savedPhoto.src && savedPhoto.src !== draft.src) URL.revokeObjectURL(savedPhoto.src);
-  savedPhoto = { src: draft.src, file: draft.file };
+  fetch('api_book.php', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(res){
+    if (!res.ok){
+      var curEl = document.getElementById('pwCurrent');
+      var wrap = curEl.closest('.field');
+      wrap.classList.add('invalid');
+      wrap.querySelector('.err').textContent = res.msg || 'Failed to update profile.';
+      curEl.focus();
+      return;
+    }
 
-  document.getElementById('vName').textContent = saved.name;
-  document.getElementById('vEmail').textContent = saved.email;
-  document.getElementById('shownName').textContent = saved.name;
-  document.getElementById('shownEmail').textContent = saved.email;
-  initial.textContent = saved.name.charAt(0).toUpperCase();
-  leaveEdit();
-  statusEl.textContent = 'Your changes have been saved.';
+    var hasPhotoChange = Boolean(draft.file) || (!draft.src && Boolean(savedPhoto.src));
+    var finishSave = function(finalSrc){
+      saved.name = payload.name;
+      saved.email = payload.email;
+      if (savedPhoto.src && savedPhoto.src !== finalSrc && savedPhoto.src.indexOf('blob:') === 0) URL.revokeObjectURL(savedPhoto.src);
+      savedPhoto = { src: finalSrc, file: null };
+      draft = { src: finalSrc, file: null };
+      showPhoto(finalSrc);
+
+      document.getElementById('vName').textContent = saved.name;
+      document.getElementById('vEmail').textContent = saved.email;
+      document.getElementById('shownName').textContent = saved.name;
+      document.getElementById('shownEmail').textContent = saved.email;
+      initial.textContent = saved.name.charAt(0).toUpperCase();
+      leaveEdit();
+      statusEl.textContent = 'Your changes have been saved.';
+    };
+
+    if (hasPhotoChange){
+      var fd = new FormData();
+      fd.append('action', 'upload_avatar');
+      if (draft.file) fd.append('photo', draft.file);
+      if (!draft.src && savedPhoto.src) fd.append('remove_photo', '1');
+      fetch('api_book.php', { method: 'POST', body: fd })
+        .then(function(r){ return r.json(); })
+        .then(function(up){ finishSave(up.ok ? up.src : savedPhoto.src); });
+    } else {
+      finishSave(savedPhoto.src);
+    }
+  });
 });
 
 /* ---- Quote otomatis berganti (data sama dengan Home) ---- */
-var quotes = loadQuotes();
+var quotes = (Array.isArray(window.DB_HOME_QUOTES) && window.DB_HOME_QUOTES.length) ? window.DB_HOME_QUOTES : loadQuotes();
 var closing = document.getElementById('closing');
 var pQuote = document.getElementById('pQuote');
 var pSrc = document.getElementById('pSrc');
