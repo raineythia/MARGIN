@@ -1,3 +1,83 @@
+<?php
+require 'koneksi.php';
+$id_pengguna = 1;
+
+// 1. Ambil daftar buku milik pengguna untuk Reading Breakdown & Most Read
+$sql_rak = "SELECT kr.id_koleksi, kr.status_baca, kr.halaman_terakhir,
+                   b.id_buku, b.judul, b.jumlah_halaman, b.sampul,
+                   GROUP_CONCAT(pn.nama_penulis SEPARATOR ', ') AS penulis
+            FROM koleksi_rak kr
+            JOIN buku b ON kr.id_buku = b.id_buku
+            LEFT JOIN ditulis_oleh d ON b.id_buku = d.id_buku
+            LEFT JOIN penulis pn ON d.id_penulis = pn.id_penulis
+            WHERE kr.id_pengguna = $id_pengguna
+            GROUP BY kr.id_koleksi
+            ORDER BY b.judul ASC";
+$res_rak = mysqli_query($conn, $sql_rak);
+$daftar_buku = [];
+$status_map = ['Want to Read' => 'want', 'Currently Reading' => 'reading', 'Completed' => 'completed', 'On Hold' => 'hold'];
+
+while($row = mysqli_fetch_assoc($res_rak)){
+    $daftar_buku[] = [
+        'id'      => (int) $row['id_buku'],
+        'title'   => $row['judul'],
+        'author'  => $row['penulis'] ?? 'Unknown Author',
+        'pages'   => (int) $row['jumlah_halaman'],
+        'status'  => $status_map[$row['status_baca']] ?? 'want',
+        'last'    => (int) $row['halaman_terakhir'],
+        'cover'   => !empty($row['sampul']) ? $row['sampul'] : null
+    ];
+}
+
+// 2. Ambil semua sesi baca + mood dari tabel jurnal pada koleksi & tanggal yang sama
+$cols_j = [];
+$qc = mysqli_query($conn, "SHOW COLUMNS FROM jurnal");
+if($qc){ while($c = mysqli_fetch_assoc($qc)) $cols_j[] = $c['Field']; }
+$col_tgl_j = in_array('tanggal_jurnal', $cols_j) ? 'tanggal_jurnal' : (in_array('tanggal_tulis', $cols_j) ? 'tanggal_tulis' : 'tanggal');
+
+$sql_sesi = "SELECT sb.id_sesi, kr.id_buku, sb.tanggal_sesi, sb.halaman_awal, sb.halaman_akhir, sb.durasi,
+                    (SELECT LOWER(m.nama_mood) FROM jurnal j
+                     JOIN mood m ON j.id_mood = m.id_mood
+                     WHERE j.id_koleksi = sb.id_koleksi AND j.`$col_tgl_j` = sb.tanggal_sesi
+                     ORDER BY j.id_jurnal DESC LIMIT 1) AS mood
+             FROM sesi_baca sb
+             JOIN koleksi_rak kr ON sb.id_koleksi = kr.id_koleksi
+             WHERE kr.id_pengguna = $id_pengguna
+             ORDER BY sb.tanggal_sesi DESC, sb.id_sesi DESC";
+$res_sesi = mysqli_query($conn, $sql_sesi);
+$daftar_sesi = [];
+if($res_sesi){
+    while($s = mysqli_fetch_assoc($res_sesi)){
+        $daftar_sesi[] = [
+            'id'      => (int) $s['id_sesi'],
+            'bookId'  => (int) $s['id_buku'],
+            'date'    => $s['tanggal_sesi'],
+            'start'   => (int) $s['halaman_awal'],
+            'end'     => (int) $s['halaman_akhir'],
+            'minutes' => (int) $s['durasi'],
+            'mood'    => $s['mood'] ?: null
+        ];
+    }
+}
+
+// 3. Ambil kutipan untuk bagian quote penutup di bawah halaman
+$q_kutipan = mysqli_query($conn, "SELECT k.teks_kutipan, k.nomor_halaman, b.judul
+                                  FROM kutipan k
+                                  JOIN koleksi_rak kr ON k.id_koleksi = kr.id_koleksi
+                                  JOIN buku b ON kr.id_buku = b.id_buku
+                                  WHERE kr.id_pengguna = $id_pengguna
+                                  ORDER BY k.id_kutipan DESC");
+$db_quotes = [];
+if($q_kutipan){
+    while($qt = mysqli_fetch_assoc($q_kutipan)){
+        $db_quotes[] = [
+            't' => '“' . $qt['teks_kutipan'] . '”',
+            's' => $qt['judul'] . ($qt['nomor_halaman'] ? ' · p. ' . $qt['nomor_halaman'] : '')
+        ];
+    }
+}
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -147,9 +227,14 @@
   </section>
 </div>
 
+<script>
+window.DB_BOOKS = <?= json_encode($daftar_buku, JSON_UNESCAPED_UNICODE) ?>;
+window.DB_SESSIONS = <?= json_encode($daftar_sesi, JSON_UNESCAPED_UNICODE) ?>;
+window.DB_HOME_QUOTES = <?= json_encode($db_quotes, JSON_UNESCAPED_UNICODE) ?>;
+</script>
 <script src="js/sidebar.js"></script>
-<script src="js/store.js"></script>
+<script src="js/store.js?v=4"></script>
 <script src="js/quotes.js"></script>
-<script src="js/recap.js"></script>
+<script src="js/recap.js?v=4"></script>
 </body>
 </html>

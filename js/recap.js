@@ -203,7 +203,7 @@ document.querySelectorAll('.tab').forEach(function(t){
 drawBreakdown(); render();
 
 /* ---- Quote otomatis berganti (data sama dengan Home) ---- */
-var quotes = loadQuotes(), closing = $('closing'), cur = Math.floor(Math.random() * quotes.length), paused = false;
+var quotes = (Array.isArray(window.DB_HOME_QUOTES) && window.DB_HOME_QUOTES.length) ? window.DB_HOME_QUOTES : loadQuotes(), closing = $('closing'), cur = Math.floor(Math.random() * quotes.length), paused = false;
 function renderQuote(n){ $('pQuote').textContent = quotes[n].t; $('pSrc').textContent = quotes[n].s; }
 function nextQuote(){
   if (paused || document.hidden || quotes.length < 2) return;
