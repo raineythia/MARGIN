@@ -56,4 +56,47 @@ elseif($aksi === 'add_session'){
 
     echo json_encode(['ok' => true]);
 }
+elseif($aksi === 'save_journal'){
+    $isi = mysqli_real_escape_string($conn, trim($input['text'] ?? ''));
+    $tgl = mysqli_real_escape_string($conn, $input['date'] ?? date('Y-m-d'));
+    $mood_nama = mysqli_real_escape_string($conn, ucfirst($input['mood'] ?? ''));
+    $id_jurnal = (int) ($input['id'] ?? 0);
+
+    // Cari atau masukkan nama_mood ke tabel mood
+    $id_mood = "NULL";
+    if($mood_nama !== ''){
+        $q_mood = mysqli_query($conn, "SELECT id_mood FROM mood WHERE nama_mood = '$mood_nama' LIMIT 1");
+        if($q_mood && mysqli_num_rows($q_mood) > 0){
+            $id_mood = (int) mysqli_fetch_assoc($q_mood)['id_mood'];
+        } else {
+            mysqli_query($conn, "INSERT INTO mood (nama_mood) VALUES ('$mood_nama')");
+            $id_mood = mysqli_insert_id($conn);
+        }
+    }
+
+    // Deteksi nama kolom teks & tanggal asli di tabel jurnal tanpa mengubah struktur DB
+    $cols = [];
+    $qc = mysqli_query($conn, "SHOW COLUMNS FROM jurnal");
+    while($c = mysqli_fetch_assoc($qc)) $cols[] = $c['Field'];
+
+    $col_isi = in_array('isi_jurnal', $cols) ? 'isi_jurnal' : (in_array('isi_refleksi', $cols) ? 'isi_refleksi' : 'isi');
+    $col_tgl = in_array('tanggal_jurnal', $cols) ? 'tanggal_jurnal' : (in_array('tanggal_tulis', $cols) ? 'tanggal_tulis' : 'tanggal');
+
+    // Cek apakah jurnal sudah ada di DB
+    $cek_ada = ($id_jurnal > 0) ? mysqli_query($conn, "SELECT id_jurnal FROM jurnal WHERE id_jurnal = $id_jurnal") : false;
+    if($cek_ada && mysqli_num_rows($cek_ada) > 0){
+        mysqli_query($conn, "UPDATE jurnal SET id_koleksi = $id_koleksi, id_mood = $id_mood, `$col_isi` = '$isi', `$col_tgl` = '$tgl' WHERE id_jurnal = $id_jurnal");
+        echo json_encode(['ok' => true, 'id' => $id_jurnal]);
+    } else {
+        mysqli_query($conn, "INSERT INTO jurnal (id_koleksi, id_mood, `$col_isi`, `$col_tgl`) VALUES ($id_koleksi, $id_mood, '$isi', '$tgl')");
+        echo json_encode(['ok' => true, 'id' => mysqli_insert_id($conn)]);
+    }
+}
+elseif($aksi === 'delete_journal'){
+    $id_jurnal = (int) ($input['id'] ?? 0);
+    if($id_jurnal > 0){
+        mysqli_query($conn, "DELETE FROM jurnal WHERE id_jurnal = $id_jurnal");
+    }
+    echo json_encode(['ok' => true]);
+}
 ?>

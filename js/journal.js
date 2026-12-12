@@ -294,6 +294,20 @@ $('saveBtn').addEventListener('click', function(){
     if (old) D.journals[idx] = old; else D.journals.pop();   // batalkan kalau penyimpanan penuh
     showSaveErr('Your browser storage is full. Try removing a photo, then save again.'); return;
   }
+
+  fetch('api_book.php', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      action: 'save_journal',
+      id: entry.id,
+      bookId: entry.bookId,
+      text: entry.text,
+      date: entry.date,
+      mood: entry.mood
+    })
+  });
+  
   flashId = entry.id; dirty = false; closeEditor();
   toast('Entry saved.');
   setTimeout(function(){ flashId = null; }, 2600);
@@ -301,7 +315,13 @@ $('saveBtn').addEventListener('click', function(){
 $('delBtn').addEventListener('click', function(){ $('deleteDlg').showModal(); });
 $('delNo').addEventListener('click', function(){ $('deleteDlg').close(); });
 $('delYes').addEventListener('click', function(){
-  D.journals = D.journals.filter(function(j){ return j.id !== draft.id; }); Store.save();
+  var delId = draft.id, delBook = draft.bookId;
+  D.journals = D.journals.filter(function(j){ return j.id !== delId; }); Store.save();
+  fetch('api_book.php', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({action: 'delete_journal', id: delId, bookId: delBook})
+  });
   $('deleteDlg').close(); dirty = false; closeEditor(); toast('Entry deleted.');
 });
 ['discardDlg', 'deleteDlg'].forEach(function(id){ var d = $(id); d.addEventListener('click', function(e){ if (e.target === d) d.close(); }); });

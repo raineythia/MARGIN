@@ -43,6 +43,7 @@ var Store = (function(){
   if (Array.isArray(window.DB_BOOKS)) data.books = window.DB_BOOKS;
   if (Array.isArray(window.DB_SESSIONS)) data.sessions = window.DB_SESSIONS;
   if (Array.isArray(window.DB_QUOTES)) data.quotes = window.DB_QUOTES;
+  if (Array.isArray(window.DB_JOURNALS)) data.journals = window.DB_JOURNALS;
 
   return {
     data: data,

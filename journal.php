@@ -1,3 +1,59 @@
+<?php
+require 'koneksi.php';
+$id_pengguna = 1;
+
+// 1. Ambil daftar buku milik pengguna
+$sql_rak = "SELECT kr.id_koleksi, kr.status_baca, kr.halaman_terakhir,
+                   b.id_buku, b.judul, b.jumlah_halaman, b.sampul,
+                   GROUP_CONCAT(pn.nama_penulis SEPARATOR ', ') AS penulis
+            FROM koleksi_rak kr
+            JOIN buku b ON kr.id_buku = b.id_buku
+            LEFT JOIN ditulis_oleh d ON b.id_buku = d.id_buku
+            LEFT JOIN penulis pn ON d.id_penulis = pn.id_penulis
+            WHERE kr.id_pengguna = $id_pengguna
+            GROUP BY kr.id_koleksi
+            ORDER BY b.judul ASC";
+$res_rak = mysqli_query($conn, $sql_rak);
+$daftar_buku = [];
+$status_map = ['Want to Read' => 'want', 'Currently Reading' => 'reading', 'Completed' => 'completed', 'On Hold' => 'hold'];
+
+while($row = mysqli_fetch_assoc($res_rak)){
+    $daftar_buku[] = [
+        'id'      => (int) $row['id_buku'],
+        'title'   => $row['judul'],
+        'author'  => $row['penulis'] ?? 'Unknown Author',
+        'pages'   => (int) $row['jumlah_halaman'],
+        'status'  => $status_map[$row['status_baca']] ?? 'want',
+        'last'    => (int) $row['halaman_terakhir'],
+        'cover'   => !empty($row['sampul']) ? $row['sampul'] : null
+    ];
+}
+
+// 2. Ambil daftar jurnal dari tabel 'jurnal' milik pengguna
+$daftar_jurnal = [];
+$sql_jurnal = "SELECT j.*, kr.id_buku, LOWER(m.nama_mood) AS mood
+               FROM jurnal j
+               JOIN koleksi_rak kr ON j.id_koleksi = kr.id_koleksi
+               LEFT JOIN mood m ON j.id_mood = m.id_mood
+               WHERE kr.id_pengguna = $id_pengguna
+               ORDER BY j.id_jurnal DESC";
+$res_jurnal = mysqli_query($conn, $sql_jurnal);
+if($res_jurnal){
+    while($j = mysqli_fetch_assoc($res_jurnal)){
+        $daftar_jurnal[] = [
+            'id'     => (int) $j['id_jurnal'],
+            'bookId' => (int) $j['id_buku'],
+            'title'  => $j['judul_jurnal'] ?? ($j['judul'] ?? ''),
+            'topic'  => $j['topik'] ?? '',
+            'mood'   => $j['mood'] ?: '',
+            'date'   => $j['tanggal_tulis'] ?? ($j['tanggal_jurnal'] ?? ($j['tanggal'] ?? date('Y-m-d'))),
+            'text'   => $j['isi_jurnal'] ?? ($j['isi_refleksi'] ?? ($j['isi'] ?? '')),
+            'items'  => []
+        ];
+    }
+}
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -189,9 +245,13 @@
   <div class="dlg-actions"><button type="button" class="btn outline" id="delNo">Keep it</button><button type="button" class="btn" id="delYes">Delete</button></div>
 </dialog>
 
+<script>
+window.DB_BOOKS = <?= json_encode($daftar_buku, JSON_UNESCAPED_UNICODE) ?>;
+window.DB_JOURNALS = <?= json_encode($daftar_jurnal, JSON_UNESCAPED_UNICODE) ?>;
+</script>
 <script src="js/sidebar.js"></script>
-<script src="js/store.js"></script>
+<script src="js/store.js?v=3"></script>
 <script src="js/stickers.js"></script>
-<script src="js/journal.js"></script>
+<script src="js/journal.js?v=3"></script>
 </body>
 </html>
