@@ -1,6 +1,6 @@
 <?php
 require 'koneksi.php';
-$id_pengguna = 1;
+require 'auth.php';
 
 // Ambil nama & foto profil pengguna untuk avatar kanan atas
 $q_user = mysqli_query($conn, "SELECT nama FROM pengguna WHERE id_pengguna = $id_pengguna LIMIT 1");

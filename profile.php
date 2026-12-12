@@ -1,6 +1,6 @@
 <?php
 require 'koneksi.php';
-$id_pengguna = 1;
+require 'auth.php';
 
 // 1. Ambil data akun pengguna
 $q_user = mysqli_query($conn, "SELECT id_pengguna, nama, email FROM pengguna WHERE id_pengguna = $id_pengguna LIMIT 1");
@@ -130,7 +130,7 @@ if($q_kutipan){
             <div class="info-row"><dt><svg><use href="#i-lock"/></svg>Password</dt><dd>••••••••</dd></div>
           </dl>
           <div class="actions">
-            <a href="login.php" class="btn outline"><svg><use href="#i-logout"/></svg>Log Out</a>
+            <a href="logout.php" class="btn outline"><svg><use href="#i-logout"/></svg>Log Out</a>
             <button type="button" class="btn" id="editBtn"><svg><use href="#i-pencil"/></svg>Edit Profile</button>
           </div>
           <p class="status" id="status" role="status" aria-live="polite"></p>

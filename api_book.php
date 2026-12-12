@@ -2,7 +2,7 @@
 require 'koneksi.php';
 header('Content-Type: application/json');
 
-$id_pengguna = 1;
+require 'auth.php';
 
 if(isset($_POST['action']) && $_POST['action'] === 'upload_avatar'){
     $dir = __DIR__ . '/img/pfp/';

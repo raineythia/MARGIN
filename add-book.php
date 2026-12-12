@@ -1,9 +1,8 @@
 <?php
 require 'koneksi.php';
+require 'auth.php';
 
-$id_pengguna = 1;
 $pesan_error = "";
-
 
 // simpan form
 if($_SERVER['REQUEST_METHOD'] === 'POST'){

@@ -1,6 +1,6 @@
 <?php
 require 'koneksi.php';
-$id_pengguna = 1;
+require 'auth.php';
 
 $sql_rak = "SELECT kr.id_koleksi, kr.status_baca, kr.halaman_terakhir, kr.tanggal_mulai, b.id_buku, b.judul, b.isbn, b.jumlah_halaman, b.tahun_terbit, b.sampul, p.nama_penerbit,
 GROUP_CONCAT(pn.nama_penulis SEPARATOR ', ') AS penulis

@@ -1,6 +1,6 @@
 <?php
 require 'koneksi.php';
-$id_pengguna = 1;
+require 'auth.php';
 
 // 1. Ambil daftar buku milik pengguna
 $sql_rak = "SELECT kr.id_koleksi, kr.status_baca, kr.halaman_terakhir,
