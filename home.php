@@ -2,6 +2,13 @@
 require 'koneksi.php';
 $id_pengguna = 1;
 
+// Ambil nama & foto profil pengguna untuk avatar kanan atas
+$q_user = mysqli_query($conn, "SELECT nama FROM pengguna WHERE id_pengguna = $id_pengguna LIMIT 1");
+$nama_user = ($q_user && mysqli_num_rows($q_user) > 0) ? mysqli_fetch_assoc($q_user)['nama'] : 'Suha';
+$inisial_user = strtoupper(mb_substr($nama_user, 0, 1));
+$avatar_files = glob(__DIR__ . '/img/pfp/user_' . $id_pengguna . '.*');
+$avatar_url = !empty($avatar_files) ? 'img/pfp/' . basename($avatar_files[0]) . '?t=' . filemtime($avatar_files[0]) : '';
+
 // 1. Statistik perjalanan membaca
 $q_done = mysqli_query($conn, "SELECT COUNT(*) AS jml FROM koleksi_rak WHERE id_pengguna = $id_pengguna AND status_baca = 'Completed'");
 $books_finished = (int) mysqli_fetch_assoc($q_done)['jml'];
@@ -128,7 +135,13 @@ foreach(['jurnal_refleksi', 'jurnal', 'refleksi'] as $tbl){
       <svg><use href="#i-search"/></svg>
       <input type="search" placeholder="Search for a book..." aria-label="Search for a book">
     </label>
-    <div class="avatar"><i>S</i></div>
+    <div class="avatar" onclick="location.href='profile.php'" title="Profile" style="cursor:pointer;overflow:hidden;padding:0;">
+      <?php if($avatar_url): ?>
+        <img src="<?= htmlspecialchars($avatar_url) ?>" alt="Profile picture" style="width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;">
+      <?php else: ?>
+        <i><?= htmlspecialchars($inisial_user) ?></i>
+      <?php endif; ?>
+    </div>
   </header>
 
   <section class="hero" aria-label="Quote of the moment">
