@@ -1,3 +1,77 @@
+<?php
+require 'koneksi.php';
+$id_pengguna = 1;
+
+// 1. Statistik perjalanan membaca
+$q_done = mysqli_query($conn, "SELECT COUNT(*) AS jml FROM koleksi_rak WHERE id_pengguna = $id_pengguna AND status_baca = 'Completed'");
+$books_finished = (int) mysqli_fetch_assoc($q_done)['jml'];
+
+$q_pages = mysqli_query($conn, "SELECT COALESCE(SUM(CASE WHEN kr.status_baca = 'Completed' THEN b.jumlah_halaman ELSE kr.halaman_terakhir END), 0) AS total_hal
+                                FROM koleksi_rak kr JOIN buku b ON kr.id_buku = b.id_buku
+                                WHERE kr.id_pengguna = $id_pengguna");
+$total_pages = (int) mysqli_fetch_assoc($q_pages)['total_hal'];
+
+$q_time = mysqli_query($conn, "SELECT COALESCE(SUM(sb.durasi), 0) AS total_menit
+                               FROM sesi_baca sb JOIN koleksi_rak kr ON sb.id_koleksi = kr.id_koleksi
+                               WHERE kr.id_pengguna = $id_pengguna");
+$total_menit = (int) mysqli_fetch_assoc($q_time)['total_menit'];
+$jam_baca = floor($total_menit / 60);
+$sisa_menit = $total_menit % 60;
+$label_waktu = $jam_baca > 0 ? $jam_baca . 'h' . ($sisa_menit > 0 ? ' ' . $sisa_menit . 'm' : '') : $sisa_menit . 'm';
+
+// 2. Buku yang sedang dibaca
+$sql_now = "SELECT kr.id_koleksi, kr.status_baca, kr.halaman_terakhir, b.id_buku, b.judul, b.jumlah_halaman, b.sampul,
+                   GROUP_CONCAT(pn.nama_penulis SEPARATOR ', ') AS penulis
+            FROM koleksi_rak kr
+            JOIN buku b ON kr.id_buku = b.id_buku
+            LEFT JOIN ditulis_oleh d ON b.id_buku = d.id_buku
+            LEFT JOIN penulis pn ON d.id_penulis = pn.id_penulis
+            WHERE kr.id_pengguna = $id_pengguna
+            GROUP BY kr.id_koleksi
+            ORDER BY (kr.status_baca = 'Currently Reading') DESC, kr.id_koleksi DESC
+            LIMIT 1";
+$res_now = mysqli_query($conn, $sql_now);
+$now_book = mysqli_fetch_assoc($res_now);
+
+// 3. Semua judul buku untuk pilihan autocomplete di dialog Add Quote
+$q_all = mysqli_query($conn, "SELECT b.id_buku, b.judul FROM koleksi_rak kr JOIN buku b ON kr.id_buku = b.id_buku WHERE kr.id_pengguna = $id_pengguna ORDER BY b.judul ASC");
+$rak_judul = [];
+while($r = mysqli_fetch_assoc($q_all)) $rak_judul[] = $r;
+
+// 4. Kutipan milik pengguna
+$q_kutipan = mysqli_query($conn, "SELECT k.teks_kutipan, k.nomor_halaman, b.judul
+                                  FROM kutipan k
+                                  JOIN koleksi_rak kr ON k.id_koleksi = kr.id_koleksi
+                                  JOIN buku b ON kr.id_buku = b.id_buku
+                                  WHERE kr.id_pengguna = $id_pengguna
+                                  ORDER BY k.id_kutipan DESC");
+$db_quotes = [];
+if($q_kutipan){
+    while($qt = mysqli_fetch_assoc($q_kutipan)){
+        $db_quotes[] = [
+            't' => '“' . $qt['teks_kutipan'] . '”',
+            's' => $qt['judul'] . ($qt['nomor_halaman'] ? ' · p. ' . $qt['nomor_halaman'] : '')
+        ];
+    }
+}
+
+// 5. Entri jurnal terbaru (aman untuk berbagai nama tabel jurnal)
+$last_journal = null;
+foreach(['jurnal_refleksi', 'jurnal', 'refleksi'] as $tbl){
+    $cek = mysqli_query($conn, "SHOW TABLES LIKE '$tbl'");
+    if($cek && mysqli_num_rows($cek) > 0){
+        $q_j = mysqli_query($conn, "SELECT * FROM $tbl ORDER BY 1 DESC LIMIT 1");
+        if($q_j && mysqli_num_rows($q_j) > 0){
+            $rj = mysqli_fetch_assoc($q_j);
+            $last_journal = [
+                'isi'     => $rj['isi_jurnal'] ?? ($rj['isi_refleksi'] ?? ($rj['isi'] ?? ($rj['catatan'] ?? ''))),
+                'tanggal' => $rj['tanggal_jurnal'] ?? ($rj['tanggal'] ?? date('Y-m-d'))
+            ];
+        }
+        break;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,7 +86,6 @@
 </head>
 <body>
 
-<!-- Ikon dipakai ulang lewat <symbol> -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></symbol>
@@ -58,7 +131,6 @@
     <div class="avatar"><i>S</i></div>
   </header>
 
-  <!-- Quote yang bisa diacak -->
   <section class="hero" aria-label="Quote of the moment">
     <div class="petals" aria-hidden="true">
       <svg class="p1" viewBox="0 0 120 120"><use href="#i-branch"/></svg>
@@ -76,52 +148,73 @@
 
   <div class="grid">
     <div class="stack">
-      <!-- Reading Recap -->
       <section class="panel" aria-labelledby="t-recap">
         <div class="row">
           <h2 id="t-recap"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>Your Reading Journey</h2>
           <a href="recap.php" class="more">View Details <svg><use href="#i-arrow"/></svg></a>
         </div>
         <div class="recap">
-          <div class="stat"><svg><use href="#i-book"/></svg><b>6</b><small>Books Finished</small></div>
-          <div class="stat"><svg><use href="#i-page"/></svg><b>3,240</b><small>Total Pages</small></div>
-          <div class="stat"><svg><use href="#i-clock"/></svg><b>42h</b><small>Reading Time</small></div>
+          <div class="stat"><svg><use href="#i-book"/></svg><b><?= number_format($books_finished) ?></b><small>Books Finished</small></div>
+          <div class="stat"><svg><use href="#i-page"/></svg><b><?= number_format($total_pages) ?></b><small>Total Pages</small></div>
+          <div class="stat"><svg><use href="#i-clock"/></svg><b><?= htmlspecialchars($label_waktu) ?></b><small>Reading Time</small></div>
           <p class="note">One more page, one more story.</p>
         </div>
       </section>
 
-      <!-- Sedang dibaca -->
       <section class="panel" aria-labelledby="t-now">
         <h2 id="t-now"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>Currently Reading</h2>
+        <?php if($now_book): 
+          $persen = ($now_book['status_baca'] === 'Completed') ? 100 : ($now_book['jumlah_halaman'] > 0 ? min(100, round($now_book['halaman_terakhir'] / $now_book['jumlah_halaman'] * 100)) : 0);
+          $hint = $persen >= 100 ? 'Finished! Ready for your next story.' : ($persen >= 50 ? 'Past the halfway mark. Keep turning the pages.' : ($persen > 0 ? 'Off to a great start. Keep reading.' : 'Ready to open the first page.'));
+        ?>
         <div class="reading">
-          <div class="cover">A LITTLE BOOK OF MEMORIES</div>
-          <div class="info">
-            <h3>A Little Book of Memories</h3>
-            <div class="author">Tania K.</div>
-            <div class="pbar"><div class="progress" role="progressbar" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100"><i></i></div><span>65%</span></div>
-            <div class="hint">Past the halfway mark. Keep turning the pages.</div>
+          <div class="cover">
+            <?php if(!empty($now_book['sampul'])): ?>
+              <img src="<?= htmlspecialchars($now_book['sampul']) ?>" alt="Cover of <?= htmlspecialchars($now_book['judul']) ?>" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">
+            <?php else: ?>
+              <?= htmlspecialchars($now_book['judul']) ?>
+            <?php endif; ?>
           </div>
-          <a href="book.php?id=1" class="btn">Update Progress <svg><use href="#i-arrow"/></svg></a>
+          <div class="info">
+            <h3><?= htmlspecialchars($now_book['judul']) ?></h3>
+            <div class="author"><?= htmlspecialchars($now_book['penulis'] ?? 'Unknown Author') ?></div>
+            <div class="pbar"><div class="progress" role="progressbar" aria-valuenow="<?= $persen ?>" aria-valuemin="0" aria-valuemax="100"><i style="width:<?= $persen ?>%"></i></div><span><?= $persen ?>%</span></div>
+            <div class="hint"><?= $hint ?></div>
+          </div>
+          <a href="book.php?id=<?= (int)$now_book['id_buku'] ?>" class="btn">Update Progress <svg><use href="#i-arrow"/></svg></a>
         </div>
+        <?php else: ?>
+        <div class="reading">
+          <div class="info">
+            <h3>No book on your shelf yet</h3>
+            <div class="hint">Add your first book to start tracking your reading journey.</div>
+          </div>
+          <a href="add-book.php" class="btn"><svg><use href="#i-plus"/></svg>Add Book</a>
+        </div>
+        <?php endif; ?>
       </section>
     </div>
 
     <div class="stack">
-      <!-- Lihat jurnal -->
       <section class="panel" aria-labelledby="t-journal">
         <div class="row">
           <h2 id="t-journal"><svg class="spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>Between The Lines Journal</h2>
           <a href="journal.php" class="more">Open <svg><use href="#i-arrow"/></svg></a>
         </div>
+        <?php if($last_journal): ?>
+        <div class="entry">
+          <q><?= htmlspecialchars(mb_strimwidth($last_journal['isi'], 0, 110, '...')) ?></q>
+          <small>Latest entry · <?= date('j F', strtotime($last_journal['tanggal'])) ?></small>
+        </div>
+        <?php else: ?>
         <div class="entry">
           <q>Some lines quietly stay longer than the story itself.</q>
-          <small>Latest entry · 28 November</small>
-          <span class="chip">Calm</span>
+          <small>No journal entries yet</small>
         </div>
+        <?php endif; ?>
         <a href="journal.php" class="btn soft">Write a new entry</a>
       </section>
 
-      <!-- Ajakan membaca -->
       <section class="panel ask" aria-labelledby="t-ask">
         <h2 id="t-ask">Reading something new?</h2>
         <p>Give it a place on your shelf and let the story begin.</p>
@@ -130,7 +223,6 @@
     </div>
   </div>
 </div>
-
 
 <dialog id="quoteDialog" class="dialog" aria-labelledby="t-addq">
   <form id="quoteForm">
@@ -141,7 +233,11 @@
     <label>Book
       <input id="qBook" list="shelfBooks" required placeholder="Choose or type a book title">
     </label>
-    <datalist id="shelfBooks"><option value="A Little Book of Memories"></datalist>
+    <datalist id="shelfBooks">
+      <?php foreach($rak_judul as $rj): ?>
+        <option value="<?= htmlspecialchars($rj['judul']) ?>">
+      <?php endforeach; ?>
+    </datalist>
     <label>Page number
       <input id="qPage" type="number" min="1" placeholder="e.g. 128">
     </label>
@@ -152,8 +248,12 @@
   </form>
 </dialog>
 
+<script>
+window.DB_HOME_QUOTES = <?= json_encode($db_quotes, JSON_UNESCAPED_UNICODE) ?>;
+window.DB_SHELF_BOOKS = <?= json_encode($rak_judul, JSON_UNESCAPED_UNICODE) ?>;
+</script>
 <script src="js/sidebar.js"></script>
 <script src="js/quotes.js"></script>
-<script src="js/home.js"></script>
+<script src="js/home.js?v=2"></script>
 </body>
 </html>

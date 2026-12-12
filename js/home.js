@@ -1,11 +1,16 @@
 /* home.js : quote acak + tambah quote */
-var quotes = loadQuotes();
+var quotes = (Array.isArray(window.DB_HOME_QUOTES) && window.DB_HOME_QUOTES.length) ? window.DB_HOME_QUOTES : loadQuotes();
 
 var cur = 0;
 var box = document.getElementById('quoteBox');
 var btn = document.getElementById('shuffle');
 var qText = document.getElementById('quoteText');
 var qSrc = document.getElementById('quoteSrc');
+
+if (quotes.length){
+  qText.textContent = quotes[0].t;
+  qSrc.textContent = quotes[0].s;
+}
 
 function showQuote(n){
   cur = n;
@@ -33,17 +38,26 @@ dlg.addEventListener('click', function(e){ if (e.target === dlg) dlg.close(); })
 
 form.addEventListener('submit', function(e){
   e.preventDefault();
-  var text = document.getElementById('qText').value.trim();
-  var book = document.getElementById('qBook').value.trim();
+  var text = document.getElementById('qText').value.trim().replace(/^[\u201C"]|[\u201D"]+$/g,'');
+  var bookTitle = document.getElementById('qBook').value.trim();
   var page = document.getElementById('qPage').value.trim();
-  if (!text || !book) return;
-  var item = { t:'\u201C' + text.replace(/^[\u201C"]|[\u201D"]$/g,'') + '\u201D', s: book + (page ? ' \u00B7 p. ' + page : '') };
+  if (!text || !bookTitle) return;
+
+  var item = { t:'\u201C' + text + '\u201D', s: bookTitle + (page ? ' \u00B7 p. ' + page : '') };
   quotes.push(item);
-  try {
-    var saved = JSON.parse(localStorage.getItem('margin_quotes') || '[]');
-    saved.push(item);
-    localStorage.setItem('margin_quotes', JSON.stringify(saved));
-  } catch (err) {}
+
+  // Simpan ke database jika judul buku cocok dengan koleksi di rak
+  if (Array.isArray(window.DB_SHELF_BOOKS)){
+    var found = window.DB_SHELF_BOOKS.filter(function(b){ return b.judul.toLowerCase() === bookTitle.toLowerCase(); })[0];
+    if (found){
+      fetch('api_book.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action: 'add_quote', bookId: Number(found.id_buku), text: text, page: page ? Number(page) : null})
+      });
+    }
+  }
+
   form.reset(); dlg.close();
   showQuote(quotes.length - 1);
 });
